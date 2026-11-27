@@ -1,22 +1,43 @@
 ---
+- name: check the unattended-upgrades origins
+  ansible.builtin.assert:
+    that:
+      - unattended_upgrades_origins is not string
+      - unattended_upgrades_origins | length > 0
+      - unattended_upgrades_origins | reject('search', ':') | list | length == 0
+    fail_msg: >-
+      unattended_upgrades_origins must list "origin:archive" pairs such as
+      '${distro_id}:${distro_codename}-security', not {{ unattended_upgrades_origins }}:
+      unattended-upgrade crashes on short names and installs no update. Remove the variable to use the defaults.
+    quiet: true
+
 - name: ensure unattended-upgrades package is installed
-  become: yes
-  become_method: sudo
-  apt: name=unattended-upgrades state=present
+  become: true
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
 
 - name: setup unattended-upgrades configuration file
-  become: yes
-  become_method: sudo
+  become: true
   notify: restart unattended-upgrades
-  template: src=50unattended-upgrades dest=/etc/apt/apt.conf.d/50unattended-upgrades
+  ansible.builtin.template:
+    src: 50unattended-upgrades
+    dest: /etc/apt/apt.conf.d/50unattended-upgrades
+    mode: "0644"
 
 - name: setup unattended-upgrades schedule
-  become: yes
-  become_method: sudo
+  become: true
   notify: restart unattended-upgrades
-  template: src=10periodic dest=/etc/apt/apt.conf.d/10periodic
+  ansible.builtin.template:
+    src: 10periodic
+    dest: /etc/apt/apt.conf.d/10periodic
+    mode: "0644"
 
 - name: ensure unattended-upgrades service is started and enabled
-  become: yes
-  become_method: sudo
-  service: name=unattended-upgrades enabled=true state=started
+  become: true
+  ansible.builtin.service:
+    name: unattended-upgrades
+    enabled: true
+    state: started

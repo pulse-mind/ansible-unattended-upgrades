@@ -1,7 +1,12 @@
 ---
+# Origins as "origin:archive" pairs, see Unattended-Upgrade::Allowed-Origins in apt.conf(5) and
+# /usr/share/doc/unattended-upgrades/README.md. The short names of the very first versions of this role
+# ([security, updates]) are refused: unattended-upgrade crashes on them and installs nothing.
 unattended_upgrades_origins:
   - ${distro_id}:${distro_codename}-security
   - ${distro_id}:${distro_codename}-updates
+# Packages never upgraded (regexps are supported)
+unattended_upgrades_blacklist: []
 unattended_upgrades_autofix_interrupted: true
 unattended_upgrades_remove_unused: true
 unattended_upgrades_auto_reboot: false
@@ -11,4 +16,3 @@ unattended_upgrades_reboot_time: "02:00"
 unattended_upgrades_update_package_lists: 1
 unattended_upgrades_download_packages: 1
 unattended_upgrades_autoclean_interval: 7
-

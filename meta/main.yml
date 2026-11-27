@@ -4,10 +4,11 @@ galaxy_info:
   description: Configure unattended upgrades
   company: FogButter
   license: BSD
-  min_ansible_version: 1.9
+  min_ansible_version: '2.15'
   platforms:
     - name: Ubuntu
       versions:
-        - trusty
+        - noble
+        - resolute
   categories:
     - system
