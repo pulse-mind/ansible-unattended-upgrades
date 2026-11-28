@@ -4,3 +4,10 @@
   ansible.builtin.service:
     name: unattended-upgrades
     state: restarted
+
+- name: restart apt-daily-upgrade timer
+  become: true
+  ansible.builtin.systemd:
+    name: apt-daily-upgrade.timer
+    state: restarted
+    daemon_reload: true

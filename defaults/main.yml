@@ -16,3 +16,10 @@ unattended_upgrades_reboot_time: "02:00"
 unattended_upgrades_update_package_lists: 1
 unattended_upgrades_download_packages: 1
 unattended_upgrades_autoclean_interval: 7
+
+# When apt-daily-upgrade.timer installs the upgrades (systemd OnCalendar time, UTC). The upgrades may restart
+# services (needrestart: PostgreSQL, the application...), so keep it away from backups and busy hours.
+# Ubuntu's default is 06:00 + up to 60 min. An empty value keeps Ubuntu's default timer.
+unattended_upgrades_upgrade_time: "03:00"
+# Random delay added to that time, so that servers do not all upgrade at the same minute
+unattended_upgrades_upgrade_randomized_delay: "30m"
