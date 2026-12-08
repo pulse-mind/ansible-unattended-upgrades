@@ -9,6 +9,16 @@
 # ansible-linux-upgrade.
 unattended_upgrades_origins:
   - ${distro_id}:${distro_codename}-security
+
+# Origins as key=value patterns, for Unattended-Upgrade::Origins-Pattern. Needed wherever the
+# "origin:archive" short form above cannot express the repository. Debian is the case: its security
+# archive is a=stable-security, not a=${distro_codename}-security, so "Debian:trixie-security"
+# matches nothing and the host silently stops taking security updates. "Debian:stable-security"
+# would match today and stop the day trixie becomes oldstable -- just as silently. The codename
+# pattern below is the form Debian itself ships in /etc/apt/apt.conf.d/50unattended-upgrades.
+# Left empty, no Origins-Pattern block is written and nothing changes for the Ubuntu hosts.
+unattended_upgrades_origins_pattern: []
+
 # Packages never upgraded (regexps are supported)
 unattended_upgrades_blacklist: []
 unattended_upgrades_autofix_interrupted: true
