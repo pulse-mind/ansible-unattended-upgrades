@@ -3,12 +3,17 @@
   ansible.builtin.assert:
     that:
       - unattended_upgrades_origins is not string
-      - unattended_upgrades_origins | length > 0
+      - unattended_upgrades_origins_pattern is not string
+      # One of the two has to say something, or the host takes no update at all and says nothing.
+      - (unattended_upgrades_origins | length) + (unattended_upgrades_origins_pattern | length) > 0
       - unattended_upgrades_origins | reject('search', ':') | list | length == 0
+      - unattended_upgrades_origins_pattern | reject('search', '=') | list | length == 0
     fail_msg: >-
       unattended_upgrades_origins must list "origin:archive" pairs such as
-      '${distro_id}:${distro_codename}-security', not {{ unattended_upgrades_origins }}:
-      unattended-upgrade crashes on short names and installs no update. Remove the variable to use the defaults.
+      '${distro_id}:${distro_codename}-security', and unattended_upgrades_origins_pattern must list
+      key=value patterns such as 'origin=Debian,codename=${distro_codename}-security,label=Debian-Security'.
+      At least one of the two must be set, or the host installs no update and reports nothing.
+      Got origins={{ unattended_upgrades_origins }} pattern={{ unattended_upgrades_origins_pattern }}.
     quiet: true
 
 - name: ensure unattended-upgrades package is installed
